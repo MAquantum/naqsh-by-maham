@@ -1,0 +1,134 @@
+
+@import "tailwindcss";
+
+:root {
+  --ivory: #F5EFE6;
+  --mocha: #A68B70;
+  --sand: #E8D9C8;
+  --brown: #514438;
+  --gold: #B99A65;
+  --white: #FFFFFF;
+  --background: #FDFBF8;
+  --foreground: #514438;
+}
+
+@theme inline {
+  --color-ivory: var(--ivory);
+  --color-mocha: var(--mocha);
+  --color-sand: var(--sand);
+  --color-brown: var(--brown);
+  --color-gold: var(--gold);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--brown);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+button, a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: var(--sand);
+  color: var(--brown);
+}
+
+.serif {
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.container-main {
+  width: min(1200px, calc(100% - 48px));
+  margin-inline: auto;
+}
+
+.section-padding {
+  padding-block: 88px;
+}
+
+.eyebrow {
+  color: var(--mocha);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 25px;
+  background: var(--brown);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  transition: background 0.25s, transform 0.25s;
+}
+
+.primary-button:hover {
+  background: var(--mocha);
+  transform: translateY(-2px);
+}
+
+.outline-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 24px;
+  border: 1px solid var(--mocha);
+  color: var(--brown);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  transition: all 0.25s;
+}
+
+.outline-button:hover {
+  background: var(--brown);
+  color: white;
+}
+
+.image-hover {
+  transition: transform 0.65s ease;
+}
+
+.image-hover:hover {
+  transform: scale(1.045);
+}
+
+@media (max-width: 640px) {
+  .container-main {
+    width: calc(100% - 32px);
+  }
+
+  .section-padding {
+    padding-block: 58px;
+  }
+}
