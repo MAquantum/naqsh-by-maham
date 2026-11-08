@@ -1,5 +1,6 @@
 
 import { NextRequest, NextResponse } from "next/server";
+
 import { jwtVerify } from "jose";
 import prisma from "@/lib/prisma";
 
@@ -62,12 +63,12 @@ export async function GET(request: NextRequest) {
       success: true,
       orders,
     });
-  } catch (error) {
+} catch (error) {
     console.error("Customer orders error:", error);
 
     return NextResponse.json(
       { success: false, message: "Unable to retrieve orders." },
-      { status: 401 }
+      { status: 500 }
     );
   }
 }

@@ -35,29 +35,60 @@ export default function OrdersPage() {
   const [cancellingId, setCancellingId] = useState<string | null>(null);
 
   useEffect(() => {
-    async function loadOrders() {
+    let isMounted = true;
+    let isFetching = false;
+  
+    async function loadOrders(silent = false) {
+      if (isFetching) return;
+  
+      isFetching = true;
+  
       try {
-        const response = await fetch("/api/account/orders");
+        const response = await fetch("/api/account/orders", {
+          cache: "no-store",
+        });
+  
         const data = await response.json();
-
+  
         if (response.status === 401) {
           window.location.href = "/login";
           return;
         }
-
+  
         if (!response.ok) {
           throw new Error(data.message || "Unable to load orders.");
         }
-
-        setOrders(data.orders);
+  
+        if (isMounted) {
+          setOrders(data.orders);
+        }
       } catch {
-        setError("Unable to load your orders. Please try again.");
+        if (isMounted && !silent) {
+          setError("Unable to load your orders. Please try again.");
+        }
       } finally {
-        setLoading(false);
+        isFetching = false;
+  
+        if (isMounted && !silent) {
+          setLoading(false);
+        }
       }
     }
-
-    loadOrders();
+  
+    // Initial load
+    void loadOrders();
+  
+    // Refresh order and payment status every 15 seconds.
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void loadOrders(true);
+      }
+    }, 15000);
+  
+    return () => {
+      isMounted = false;
+      window.clearInterval(intervalId);
+    };
   }, []);
 
 async function handleCancelOrder(order: Order) {

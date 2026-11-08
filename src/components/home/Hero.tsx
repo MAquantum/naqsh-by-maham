@@ -31,9 +31,7 @@ import {
                 EXPLORE COLLECTION <ArrowRight size={15} />
               </a>
   
-              <a href="#custom" className="outline-button">
-                CUSTOM ORDERS
-              </a>
+              
             </div>
   
             <div className="mt-12 flex justify-center md:justify-start gap-8 text-center">

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -106,35 +106,52 @@ export default function AdminOrdersPage() {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
 
-  async function loadOrders() {
-    setLoading(true);
-    setError("");
-
+  const loadOrders = useCallback(async (silent = false) => {
+    if (!silent) {
+      setLoading(true);
+      setError("");
+    }
+  
     try {
       const response = await fetch("/api/admin/orders", {
         cache: "no-store",
       });
-
+  
       if (response.status === 401) {
         router.replace("/admin/login");
         return;
       }
-
+  
       const data = await response.json();
-
+  
       if (!response.ok) {
         throw new Error(data.message || "Unable to load orders.");
       }
-
+  
       setOrders(data.orders);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong."
+  
+      // Keep the expanded order details synchronized.
+      setSelectedOrder((previous) =>
+        previous
+          ? data.orders.find(
+              (order: Order) => order.id === previous.id
+            ) ?? null
+          : null
       );
+    } catch (err) {
+      if (!silent) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Something went wrong."
+        );
+      }
     } finally {
-      setLoading(false);
+      if (!silent) {
+        setLoading(false);
+      }
     }
-  }
+  }, [router]);
 
 async function handleCancelOrder(order: Order) {
     const refundWarning =
@@ -207,8 +224,20 @@ async function handleCancelOrder(order: Order) {
   
 
   useEffect(() => {
+    // Initial load
     loadOrders();
-  }, []);
+  
+    // Automatically refresh every 15 seconds.
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        loadOrders(true);
+      }
+    }, 15000);
+  
+    return () => {
+      window.clearInterval(intervalId);
+    };
+  }, [loadOrders]);
 
   const filteredOrders = useMemo(() => {
     return orders.filter((order) => {
@@ -241,10 +270,10 @@ async function handleCancelOrder(order: Order) {
           </div>
 
           <button
-            onClick={loadOrders}
-            disabled={loading}
-            className="flex items-center gap-2 text-sm border border-[#E8D9C8] rounded-lg px-4 py-2 text-[#514438] hover:bg-[#F5EFE6] disabled:opacity-50"
-          >
+  onClick={() => loadOrders()}
+  disabled={loading}
+  className="flex items-center gap-2 text-sm border border-[#E8D9C8] rounded-lg px-4 py-2 text-[#514438] hover:bg-[#F5EFE6] disabled:opacity-50"
+>
             <RefreshCw size={15} />
             Refresh
           </button>
@@ -287,9 +316,9 @@ async function handleCancelOrder(order: Order) {
           <div className="bg-white rounded-xl p-8 text-center">
             <p className="text-sm text-red-600">{error}</p>
             <button
-              onClick={loadOrders}
-              className="mt-4 text-sm underline text-[#514438]"
-            >
+  onClick={() => loadOrders()}
+  className="mt-4 text-sm underline text-[#514438]"
+>
               Try again
             </button>
           </div>

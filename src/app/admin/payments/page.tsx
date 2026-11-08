@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -68,37 +68,41 @@ export default function AdminPaymentsPage() {
   const [search, setSearch] = useState("");
   const [verifyingId, setVerifyingId] = useState<string | null>(null);
 
-  async function loadPayments() {
-    setLoading(true);
-    setError("");
-
+  const loadPayments = useCallback(async (silent = false) => {
+    if (!silent) {
+      setLoading(true);
+      setError("");
+    }
+  
     try {
       const response = await fetch("/api/admin/payments", {
         cache: "no-store",
       });
-
+  
       if (response.status === 401) {
         router.replace("/admin/login");
         return;
       }
-
+  
       const data = await response.json();
-
+  
       if (!response.ok) {
         throw new Error(data.message || "Unable to load payments.");
       }
-
+  
       setPayments(data.payments);
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong."
-      );
+      if (!silent) {
+        setError(
+          err instanceof Error ? err.message : "Something went wrong."
+        );
+      }
     } finally {
-      setLoading(false);
+      if (!silent) {
+        setLoading(false);
+      }
     }
-  }
+  }, [router]);
   async function handleVerifyPayment(payment: Payment) {
     const confirmed = window.confirm(
       `Confirm that ₹${payment.amount} has been received for order ${payment.order.orderNumber}?`
@@ -138,8 +142,20 @@ export default function AdminPaymentsPage() {
   }
 
   useEffect(() => {
+    // Initial load
     loadPayments();
-  }, []);
+  
+    // Refresh payment information every 15 seconds.
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        loadPayments(true);
+      }
+    }, 15000);
+  
+    return () => {
+      window.clearInterval(intervalId);
+    };
+  }, [loadPayments]);
 
   const filteredPayments = useMemo(() => {
     const searchText = search.toLowerCase();
@@ -181,7 +197,7 @@ export default function AdminPaymentsPage() {
           </div>
 
           <button
-            onClick={loadPayments}
+            onClick={() => loadPayments()}
             disabled={loading}
             className="flex items-center gap-2 text-sm border border-[#E8D9C8] rounded-lg px-4 py-2 text-[#514438] hover:bg-[#F5EFE6] disabled:opacity-50"
           >
@@ -251,7 +267,7 @@ export default function AdminPaymentsPage() {
           <div className="bg-white rounded-xl p-8 text-center">
             <p className="text-sm text-red-600">{error}</p>
             <button
-              onClick={loadPayments}
+              onClick={() => loadPayments()}
               className="mt-4 text-sm underline text-[#514438]"
             >
               Try again
